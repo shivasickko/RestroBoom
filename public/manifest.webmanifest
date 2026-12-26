@@ -1,0 +1,17 @@
+{
+  "name": "RestroBoom — Restaurant POS & QR Ordering",
+  "short_name": "RestroBoom",
+  "description": "Multi-tenant QR menu, table ordering, Lite Web POS, Kitchen Display & unified analytics.",
+  "start_url": "/portal",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#c2410c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

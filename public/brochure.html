@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RestroBoom — Restaurant Plans &amp; Early Partner Brochure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f5f5f4;
+      color: #1c1917;
+      padding: 24px;
+      line-height: 1.45;
+    }
+    .toolbar {
+      max-width: 960px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #1c1917;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+    }
+    .toolbar button {
+      background: #ea580c;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .toolbar .toggle {
+      background: #292524;
+      color: #e7e5e4;
+      font-weight: 600;
+    }
+    .toolbar .toggle.active { background: #fff; color: #1c1917; }
+    .sheet {
+      max-width: 960px;
+      margin: 0 auto 24px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.1);
+      border: 1px solid #e7e5e4;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1c1917 0%, #292524 60%, #7c2d12 100%);
+      color: #fff;
+      padding: 44px 48px;
+      position: relative;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; margin-bottom: 24px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: #ea580c;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #fdba74; border: 1px solid rgba(253,186,116,0.35);
+      padding: 5px 12px; border-radius: 99px; margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 48px; line-height: 1.04; font-weight: 400; max-width: 680px; margin-bottom: 14px;
+    }
+    .hero p { font-size: 16px; color: #d6d3d1; max-width: 620px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .stat strong { display: block; font-size: 28px; font-weight: 900; color: #fff; }
+    .stat span { font-size: 12px; color: #d6d3d1; }
+    .body { padding: 36px 48px; }
+    .section-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .section-sub { font-size: 13px; color: #57534e; margin-bottom: 22px; }
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .plan {
+      border: 1.5px solid #e7e5e4; border-radius: 16px; padding: 22px;
+      display: flex; flex-direction: column; position: relative;
+    }
+    .plan.featured { border-color: #ea580c; background: #fff7ed; }
+    .badge {
+      position: absolute; top: -11px; left: 20px; background: #ea580c; color: #fff;
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 4px 10px; border-radius: 99px;
+    }
+    .plan h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .plan .desc { font-size: 12px; color: #57534e; min-height: 34px; margin-bottom: 14px; }
+    .price { font-size: 32px; font-weight: 900; color: #1c1917; }
+    .price small { font-size: 13px; font-weight: 500; color: #78716c; }
+    .alt-price { font-size: 11px; color: #c2410c; font-weight: 600; margin-bottom: 14px; }
+    .plan ul { list-style: none; font-size: 12.5px; color: #292524; }
+    .plan li { padding: 5px 0; border-bottom: 1px dashed #e7e5e4; display: flex; gap: 7px; }
+    .plan li:last-child { border-bottom: none; }
+    .check { color: #ea580c; font-weight: 900; }
+    .addon {
+      margin-top: 20px; background: #fafaf9; border: 1.5px dashed #d6d3d1;
+      border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .addon h4 { font-size: 14px; font-weight: 800; color: #1c1917; }
+    .addon p { font-size: 12px; color: #57534e; margin-top: 2px; }
+    .addon-price { text-align: right; white-space: nowrap; font-size: 18px; font-weight: 900; color: #c2410c; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; }
+    .box { background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 14px; padding: 20px; }
+    .box h4 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .box p, .box li { font-size: 12.5px; color: #44403c; }
+    .box ul { padding-left: 16px; }
+    .box li { margin-bottom: 5px; }
+    .roi-highlight {
+      margin-top: 24px; background: #ecfdf5; border: 1px solid #a7f3d0;
+      border-radius: 14px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .roi-highlight strong { color: #065f46; font-size: 15px; }
+    .roi-highlight p { color: #047857; font-size: 12.5px; margin-top: 2px; }
+    .footer {
+      background: #1c1917; color: #d6d3d1; padding: 24px 48px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+    }
+    .footer strong { color: #fff; font-size: 14px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; border: none; border-radius: 0; max-width: 100%; }
+    }
+    @media (max-width: 780px) {
+      .stats, .plans, .grid-2 { grid-template-columns: 1fr; }
+      .hero, .body, .footer { padding: 24px; }
+      .hero h1 { font-size: 36px; }
+      .addon, .roi-highlight, .footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:13px;font-weight:700;margin-right:6px;">Sales Brochure View:</span>
+      <button class="toggle active" id="btn-inr" onclick="setCurrency('INR')">INR (₹)</button>
+      <button class="toggle" id="btn-usd" onclick="setCurrency('USD')">USD ($)</button>
+      <button class="toggle active" id="btn-mo" onclick="setCycle('monthly')">Monthly</button>
+      <button class="toggle" id="btn-yr" onclick="setCycle('annual')">Annual (2 Mo Free)</button>
+    </div>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="sheet">
+    <div class="hero">
+      <div class="brand">
+        <span class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="10" width="18" height="18" rx="3.5" stroke="#fff" stroke-width="5"/>
+            <rect x="36" y="10" width="18" height="18" rx="3.5" stroke="#fff" stroke-width="5"/>
+            <rect x="10" y="36" width="18" height="18" rx="3.5" stroke="#fff" stroke-width="5"/>
+            <rect x="36" y="36" width="18" height="18" rx="3.5" fill="#fed7aa"/>
+          </svg>
+        </span>
+        RestroBoom
+      </div>
+      <span class="eyebrow">Early Partner Edition &bull; 0% Commission Forever</span>
+      <h1>One QR Code. One Web POS.<br/>Complete Control of Every Table.</h1>
+      <p>Replace paper menus, stop double-entry between apps, and turn every table scan and walk-in bill into instant kitchen tickets and clear profit analytics — with zero hardware lock-in.</p>
+      <div class="stats">
+        <div class="stat"><strong>0%</strong><span>Commission per order</span></div>
+        <div class="stat"><strong>+10–22%</strong><span>Avg. check size lift</span></div>
+        <div class="stat"><strong>15–24%</strong><span>Faster table turnover</span></div>
+        <div class="stat"><strong>14 Days</strong><span>Free risk-free trial</span></div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="section-title">Simple, Predictable Plans</div>
+      <div class="section-sub">Flat subscription pricing. No hidden per-order cuts. Save ~16.7% (2 months free) when billed annually.</div>
+
+      <div class="plans">
+        <div class="plan">
+          <h3>Starter</h3>
+          <div class="desc">Branded digital QR menu for cafes &amp; fast launches.</div>
+          <div class="price"><span id="p-starter">₹399</span><small id="s-starter">/mo</small></div>
+          <div class="alt-price" id="a-starter">or ₹3,990/year (2 months free)</div>
+          <ul>
+            <li><span class="check">&#10003;</span> Mobile QR menu with your branding</li>
+            <li><span class="check">&#10003;</span> Dish photos, dietary &amp; allergen tags</li>
+            <li><span class="check">&#10003;</span> One-tap Sold Out &amp; live price edits</li>
+            <li><span class="check">&#10003;</span> Signed anti-spoof QR codes (up to 15 tables)</li>
+            <li><span class="check">&#10003;</span> Upgrade anytime to add POS &amp; Analytics</li>
+          </ul>
+        </div>
+
+        <div class="plan featured">
+          <div class="badge">Most Popular</div>
+          <h3>Pro</h3>
+          <div class="desc">Complete QR Ordering + Lite Web POS + KDS + Analytics.</div>
+          <div class="price"><span id="p-pro">₹1,199</span><small id="s-pro">/mo</small></div>
+          <div class="alt-price" id="a-pro">or ₹11,990/year (2 months free)</div>
+          <ul>
+            <li><span class="check">&#10003;</span> <strong>Everything in Starter</strong> (up to 50 tables)</li>
+            <li><span class="check">&#10003;</span> Table QR ordering + modifiers + live status</li>
+            <li><span class="check">&#10003;</span> Built-in <strong>Lite Web POS (PWA)</strong></li>
+            <li><span class="check">&#10003;</span> Live Kitchen Display System (KDS)</li>
+            <li><span class="check">&#10003;</span> Unified QR + POS analytics &amp; Z-report</li>
+            <li><span class="check">&#10003;</span> Waiter call &amp; bill request alerts</li>
+            <li><span class="check">&#10003;</span> Staff PIN login &amp; anti-theft audit logs</li>
+          </ul>
+        </div>
+
+        <div class="plan">
+          <h3>Ultimate</h3>
+          <div class="desc">Built for busy restaurants &amp; multi-branch brands.</div>
+          <div class="price"><span id="p-ult">₹2,999</span><small id="s-ult">/mo</small></div>
+          <div class="alt-price" id="a-ult">or ₹29,990/year (2 months free)</div>
+          <ul>
+            <li><span class="check">&#10003;</span> <strong>Everything in Pro</strong> (up to 200 tables)</li>
+            <li><span class="check">&#10003;</span> Peak-hour &amp; slow-mover analytics</li>
+            <li><span class="check">&#10003;</span> CSV / accounting-ready order exports</li>
+            <li><span class="check">&#10003;</span> Promo codes &amp; online-payment ready</li>
+            <li><span class="check">&#10003;</span> Custom domain (menu.yourbrand.com)</li>
+            <li><span class="check">&#10003;</span> Multi-branch control &amp; priority support</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="addon">
+        <div>
+          <h4>Optional Add-On for Starter: Lite POS + Unified Analytics</h4>
+          <p>Not ready for diner self-ordering yet? Keep the view-only QR menu on tables and let cashiers ring up walk-in bills on our Web POS — automatically feeding real-time sales, GST, top-dish &amp; peak-hour analytics.</p>
+        </div>
+        <div class="addon-price">
+          <div id="p-addon">+₹399/mo</div>
+          <small style="font-size:11px;color:#78716c;font-weight:500;" id="a-addon">or ₹3,990/yr</small>
+        </div>
+      </div>
+
+      <div class="roi-highlight">
+        <div>
+          <strong>Fast Payback Guarantee Math</strong>
+          <p>If your QR photo menu sells just <strong>one extra starter or drink per day</strong>, RestroBoom Pro pays for itself for the entire month — with zero commissions taken from your sales.</p>
+        </div>
+        <strong style="font-size:20px;white-space:nowrap;">1 Extra Dish / Day</strong>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h4>Works on Any Device — Zero Hardware Lock-in</h4>
+          <ul>
+            <li>Runs directly in Chrome/Safari as an installable <strong>Web App (PWA)</strong> on laptops, iPads, Android tablets, or counter PCs.</li>
+            <li><strong>Offline-safe POS queue:</strong> brief Wi-Fi drops never lose a bill or duplicate an invoice.</li>
+            <li>Prints GST/tax invoices cleanly &amp; tracks Cash, UPI, Card, and Online splits automatically.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Enterprise-Grade Security Built In</h4>
+          <ul>
+            <li><strong>Anti-spoof signed QR codes:</strong> nobody can place prank orders from home; regenerate any leaked table sticker in one click.</li>
+            <li><strong>Server-verified pricing:</strong> totals &amp; taxes are always recalculated safely on the server.</li>
+            <li><strong>Anti-theft controls:</strong> cashier PIN switching + tamper-proof logs for every void, refund &amp; discount.</li>
+            <li><strong>Strict data isolation:</strong> your menu, customers &amp; sales remain 100% private to your restaurant.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>
+        <strong>Ready to Launch Your Early Partner Trial?</strong><br/>
+        Free menu setup &amp; printable table QR sheet included for founding restaurants.
+      </div>
+      <div style="text-align:right;">
+        <strong>RestroBoom Sales &amp; Demos</strong><br/>
+        hello@restroboom.com &bull; Book a 10-min live demo
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cur = 'INR', cycle = 'monthly';
+    const data = {
+      INR: { sym: '₹', starter: [399, 3990], pro: [1199, 11990], ult: [2999, 29990], addon: [399, 3990] },
+      USD: { sym: '$', starter: [15, 150], pro: [39, 390], ult: [99, 990], addon: [14, 140] }
+    };
+    const fmt = (sym, n) => sym + n.toLocaleString(sym === '₹' ? 'en-IN' : 'en-US');
+    function render() {
+      const d = data[cur];
+      const idx = cycle === 'monthly' ? 0 : 1;
+      const unit = cycle === 'monthly' ? '/mo' : '/yr';
+      ['starter','pro','ult'].forEach(k => {
+        document.getElementById('p-' + k).textContent = fmt(d.sym, d[k][idx]);
+        document.getElementById('s-' + k).textContent = unit;
+        document.getElementById('a-' + k).textContent =
+          cycle === 'monthly'
+            ? `or ${fmt(d.sym, d[k][1])}/year (2 months free)`
+            : `equivalent to ${fmt(d.sym, Math.round(d[k][1]/12))}/mo billed annually`;
+      });
+      document.getElementById('p-addon').textContent = `+${fmt(d.sym, d.addon[idx])}${unit}`;
+      document.getElementById('a-addon').textContent = cycle === 'monthly' ? `or ${fmt(d.sym, d.addon[1])}/yr` : `saves 2 months/yr`;
+      document.getElementById('btn-inr').classList.toggle('active', cur === 'INR');
+      document.getElementById('btn-usd').classList.toggle('active', cur === 'USD');
+      document.getElementById('btn-mo').classList.toggle('active', cycle === 'monthly');
+      document.getElementById('btn-yr').classList.toggle('active', cycle === 'annual');
+    }
+    function setCurrency(c) { cur = c; render(); }
+    function setCycle(c) { cycle = c; render(); }
+  </script>
+</body>
+</html>
