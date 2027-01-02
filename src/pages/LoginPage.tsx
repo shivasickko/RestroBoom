@@ -108,10 +108,10 @@ export function LoginPage({
         <BrandLogo size="sm" />
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-5">
+      <div className="flex-1 flex items-start md:items-center justify-center px-4 pb-8 md:p-5">
         <div className="max-w-4xl w-full grid md:grid-cols-5 bg-white rounded-3xl shadow-xl border border-stone-200 overflow-hidden">
-          {/* Left panel: Demo shortcuts & security info */}
-          <div className="md:col-span-2 bg-stone-950 text-white p-7 flex flex-col justify-between">
+          {/* Demo shortcuts & security info (shown BELOW form on phones!) */}
+          <div className="order-2 md:order-1 md:col-span-2 bg-stone-950 text-white p-6 md:p-7 flex flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-600/20 text-orange-300 text-[11px] font-bold mb-5">
                 <ShieldCheck className="w-3.5 h-3.5" /> Secured Workspace
@@ -161,8 +161,8 @@ export function LoginPage({
             </div>
           </div>
 
-          {/* Right panel: Auth forms */}
-          <div className="md:col-span-3 p-7 md:p-9">
+          {/* Auth forms (shown FIRST on phones for immediate focus!) */}
+          <div className="order-1 md:order-2 md:col-span-3 p-6 md:p-9">
             <div className="inline-flex bg-stone-100 p-1 rounded-xl mb-6">
               <button
                 type="button"

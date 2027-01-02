@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BarChart3,
   ChefHat,
@@ -19,13 +19,15 @@ import { Modal } from '../../components/Modal';
 import { api, ApiError } from '../../lib/api';
 import type { AuthState, MenuCategory, MenuItem, OrderRecord } from '../../types';
 import { OverviewTab } from './OverviewTab';
-import { PosTab } from './PosTab';
-import { KdsTab } from './KdsTab';
-import { MenuTab } from './MenuTab';
-import { TablesTab } from './TablesTab';
-import { AnalyticsTab } from './AnalyticsTab';
-import { StaffTab } from './StaffTab';
-import { SettingsTab } from './SettingsTab';
+
+// Tab-level code splitting so Analytics/Recharts only loads when opened!
+const PosTab = lazy(() => import('./PosTab').then((m) => ({ default: m.PosTab })));
+const KdsTab = lazy(() => import('./KdsTab').then((m) => ({ default: m.KdsTab })));
+const MenuTab = lazy(() => import('./MenuTab').then((m) => ({ default: m.MenuTab })));
+const TablesTab = lazy(() => import('./TablesTab').then((m) => ({ default: m.TablesTab })));
+const AnalyticsTab = lazy(() => import('./AnalyticsTab').then((m) => ({ default: m.AnalyticsTab })));
+const StaffTab = lazy(() => import('./StaffTab').then((m) => ({ default: m.StaffTab })));
+const SettingsTab = lazy(() => import('./SettingsTab').then((m) => ({ default: m.SettingsTab })));
 
 export type PortalTabId = 'overview' | 'pos' | 'kds' | 'menu' | 'tables' | 'analytics' | 'staff' | 'settings';
 
@@ -272,69 +274,122 @@ export function PortalLayout({
             </button>
           </header>
 
-          <main className="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto">
-            {tab === 'overview' && (
-              <OverviewTab
-                auth={auth}
-                orders={orders}
-                tables={tables}
-                items={items}
-                serviceRequests={serviceRequests}
-                onNavigateTab={setTab}
-                onResolveRequest={async (id) => {
-                  await api(`/api/portal/service-requests/${id}/resolve`, { method: 'PATCH' });
-                  refreshOrders();
-                }}
-              />
-            )}
-            {tab === 'pos' && (
-              <PosTab
-                auth={auth}
-                categories={categories}
-                items={items}
-                tables={tables}
-                onOrderCreated={refreshOrders}
-                onNavigateTab={setTab}
-              />
-            )}
-            {tab === 'kds' && (
-              <KdsTab
-                auth={auth}
-                orders={orders}
-                serviceRequests={serviceRequests}
-                onRefresh={refreshOrders}
-                onNavigateTab={setTab}
-              />
-            )}
-            {tab === 'menu' && (
-              <MenuTab
-                auth={auth}
-                categories={categories}
-                items={items}
-                onRefresh={refreshMenu}
-              />
-            )}
-            {tab === 'tables' && (
-              <TablesTab
-                auth={auth}
-                tables={tables}
-                onRefresh={refreshTables}
-              />
-            )}
-            {tab === 'analytics' && (
-              <AnalyticsTab auth={auth} onNavigateTab={setTab} />
-            )}
-            {tab === 'staff' && <StaffTab auth={auth} />}
-            {tab === 'settings' && (
-              <SettingsTab
-                auth={auth}
-                onUpdated={async () => {
-                  const me = await api<AuthState>('/api/auth/me');
-                  onAuthChange(me);
-                }}
-              />
-            )}
+          <main className="flex-1 p-4 pb-24 lg:p-6 lg:pb-6 max-w-[1400px] w-full mx-auto">
+            <Suspense
+              fallback={
+                <div className="py-20 flex flex-col items-center gap-2 text-stone-400">
+                  <div className="w-7 h-7 border-[3px] border-orange-600 border-t-transparent rounded-full animate-spin" />
+                  <span className="text-xs font-semibold">Loading view…</span>
+                </div>
+              }
+            >
+              {tab === 'overview' && (
+                <OverviewTab
+                  auth={auth}
+                  orders={orders}
+                  tables={tables}
+                  items={items}
+                  serviceRequests={serviceRequests}
+                  onNavigateTab={setTab}
+                  onResolveRequest={async (id) => {
+                    await api(`/api/portal/service-requests/${id}/resolve`, { method: 'PATCH' });
+                    refreshOrders();
+                  }}
+                />
+              )}
+              {tab === 'pos' && (
+                <PosTab
+                  auth={auth}
+                  categories={categories}
+                  items={items}
+                  tables={tables}
+                  onOrderCreated={refreshOrders}
+                  onNavigateTab={setTab}
+                />
+              )}
+              {tab === 'kds' && (
+                <KdsTab
+                  auth={auth}
+                  orders={orders}
+                  serviceRequests={serviceRequests}
+                  onRefresh={refreshOrders}
+                  onNavigateTab={setTab}
+                />
+              )}
+              {tab === 'menu' && (
+                <MenuTab
+                  auth={auth}
+                  categories={categories}
+                  items={items}
+                  onRefresh={refreshMenu}
+                />
+              )}
+              {tab === 'tables' && (
+                <TablesTab
+                  auth={auth}
+                  tables={tables}
+                  onRefresh={refreshTables}
+                />
+              )}
+              {tab === 'analytics' && (
+                <AnalyticsTab auth={auth} onNavigateTab={setTab} />
+              )}
+              {tab === 'staff' && <StaffTab auth={auth} />}
+              {tab === 'settings' && (
+                <SettingsTab
+                  auth={auth}
+                  onUpdated={async () => {
+                    const me = await api<AuthState>('/api/auth/me');
+                    onAuthChange(me);
+                  }}
+                />
+              )}
+            </Suspense>
           </main>
+
+          {/* Native-feeling Mobile Bottom Tab Bar (one-thumb navigation!) */}
+          <nav
+            aria-label="Mobile portal navigation"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-stone-200 flex items-stretch justify-around px-1 safe-bottom pt-1"
+          >
+            {([
+              { id: 'overview', label: 'Home', icon: LayoutDashboard },
+              { id: 'pos', label: 'POS', icon: MonitorSmartphone },
+              { id: 'kds', label: 'Kitchen', icon: ChefHat, badge: openOrderCount || undefined },
+              { id: 'menu', label: 'Menu', icon: UtensilsCrossed },
+            ] as const).map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`tap-scale relative flex-1 min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-xl cursor-pointer ${
+                    active ? 'text-orange-600' : 'text-stone-500'
+                  }`}
+                >
+                  <Icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : ''}`} />
+                  <span className="text-[10px] font-bold">{item.label}</span>
+                  {'badge' in item && item.badge !== undefined && (
+                    <span className="absolute top-1 right-1/4 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[9px] font-extrabold flex items-center justify-center">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setMobileNav(true)}
+              className={`tap-scale flex-1 min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-xl cursor-pointer ${
+                ['tables', 'analytics', 'staff', 'settings'].includes(tab) ? 'text-orange-600' : 'text-stone-500'
+              }`}
+            >
+              <MenuIcon className="w-5 h-5" />
+              <span className="text-[10px] font-bold">More</span>
+            </button>
+          </nav>
         </div>
       </div>
 

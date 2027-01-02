@@ -20,6 +20,7 @@ export function KdsTab({
 }) {
   const rest = auth.restaurant!;
   const [error, setError] = useState('');
+  const [mobileCol, setMobileCol] = useState<'received' | 'preparing' | 'ready'>('received');
 
   if (!auth.capabilities?.kds) {
     return (
@@ -88,11 +89,35 @@ export function KdsTab({
         </div>
       )}
 
+      {/* Mobile Segmented Status Tabs (no endless stacked scrolling!) */}
+      <div className="md:hidden grid grid-cols-3 gap-1.5 bg-stone-200/80 p-1 rounded-2xl">
+        {columns.map((col) => {
+          const count = orders.filter((o) => o.status === col.key).length;
+          const active = mobileCol === col.key;
+          return (
+            <button
+              key={col.key}
+              type="button"
+              onClick={() => setMobileCol(col.key as 'received' | 'preparing' | 'ready')}
+              className={`tap-scale min-h-[42px] rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                active ? 'bg-white text-stone-950 shadow-xs' : 'text-stone-600'
+              }`}
+            >
+              <span>{col.key === 'received' ? 'New' : col.key === 'preparing' ? 'Cooking' : 'Ready'}</span>
+              <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-orange-100 text-orange-800' : 'bg-stone-300/60 text-stone-700'}`}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid md:grid-cols-3 gap-4 items-start">
         {columns.map((col) => {
           const list = orders.filter((o) => o.status === col.key);
+          const hideOnMobile = mobileCol !== col.key ? 'hidden md:block' : 'block';
           return (
-            <div key={col.key} className="space-y-3">
+            <div key={col.key} className={`space-y-3 ${hideOnMobile}`}>
               <div className={`bg-white rounded-2xl border border-stone-200 border-t-4 ${col.color} px-4 py-3 flex items-center justify-between`}>
                 <span className="font-extrabold text-sm text-stone-900">{col.title}</span>
                 <span className="px-2 py-0.5 rounded-full bg-stone-100 text-xs font-bold text-stone-700">{list.length}</span>

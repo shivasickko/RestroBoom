@@ -42,6 +42,7 @@ export function PosTab({
   const [receipt, setReceipt] = useState<OrderRecord | null>(null);
   const [queued, setQueued] = useState<QueuedPosOrder[]>(() => getQueuedOrders());
   const [syncing, setSyncing] = useState(false);
+  const [mobileBillOpen, setMobileBillOpen] = useState(false);
 
   useEffect(() => {
     const syncHandler = () => {
@@ -102,6 +103,7 @@ export function PosTab({
   const scMinor = Math.round((taxableMinor * rest.serviceChargeBps) / 10_000);
   const taxMinor = Math.round(((taxableMinor + scMinor) * rest.taxRateBps) / 10_000);
   const totalMinor = taxableMinor + scMinor + taxMinor;
+  const cartCount = cart.reduce((s, p) => s + p.quantity, 0);
 
   const flushQueue = async () => {
     const list = getQueuedOrders();
@@ -146,6 +148,7 @@ export function PosTab({
       });
       setReceipt(res.order);
       setCart([]);
+      setMobileBillOpen(false);
       setDiscountMajor('');
       setDiscountReason('');
       setCustomerName('');
@@ -164,6 +167,7 @@ export function PosTab({
         });
         setQueued(getQueuedOrders());
         setCart([]);
+        setMobileBillOpen(false);
         setError('Offline detected! Bill saved to local queue and will auto-sync when internet returns.');
       }
     } finally {
@@ -215,7 +219,7 @@ export function PosTab({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-20 lg:pb-0">
             {filtered.map((it) => {
               const inCart = cart.find((c) => c.item.id === it.id)?.quantity || 0;
               return (
@@ -223,7 +227,7 @@ export function PosTab({
                   key={it.id}
                   type="button"
                   onClick={() => addItem(it)}
-                  className={`text-left bg-white rounded-2xl border p-3.5 hover:border-orange-400 hover:shadow-sm transition relative cursor-pointer ${
+                  className={`tap-scale menu-card-opt text-left bg-white rounded-2xl border p-3.5 min-h-[104px] hover:border-orange-400 transition relative cursor-pointer ${
                     inCart ? 'border-orange-500 ring-2 ring-orange-500/20' : 'border-stone-200'
                   }`}
                 >
@@ -241,8 +245,8 @@ export function PosTab({
           </div>
         </div>
 
-        {/* Right: Current Bill */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-4 sticky top-4">
+        {/* Right: Current Bill (sticky sidebar on desktop, bottom sheet on phone!) */}
+        <div className="hidden lg:block lg:col-span-4 bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-4 sticky top-4">
           <div className="flex items-center justify-between">
             <h2 className="font-extrabold text-stone-900">Current Bill</h2>
             {cart.length > 0 && (
@@ -361,12 +365,129 @@ export function PosTab({
             type="button"
             disabled={busy || !cart.length}
             onClick={handleCheckout}
-            className="w-full py-3 rounded-xl bg-orange-600 text-white font-bold text-sm hover:bg-orange-700 disabled:opacity-50 transition cursor-pointer"
+            className="tap-scale w-full py-3 rounded-xl bg-orange-600 text-white font-bold text-sm hover:bg-orange-700 disabled:opacity-50 transition cursor-pointer"
           >
             {busy ? 'Generating Invoice…' : `Collect ${formatMoney(totalMinor, rest.currency)} & Print Bill`}
           </button>
         </div>
       </div>
+
+      {/* Mobile Floating Bill Bar (above Portal Bottom Tab Bar) */}
+      {cartCount > 0 && (
+        <div className="animate-pop-in lg:hidden fixed bottom-[76px] inset-x-4 z-20">
+          <button
+            type="button"
+            onClick={() => setMobileBillOpen(true)}
+            className="tap-scale w-full min-h-[52px] px-4 rounded-2xl bg-orange-600 text-white shadow-2xl flex items-center justify-between cursor-pointer"
+          >
+            <span className="text-xs font-bold">
+              {cartCount} {cartCount === 1 ? 'item' : 'items'} in bill
+            </span>
+            <span className="text-sm font-black tabular-nums">
+              Review &amp; Collect • {formatMoney(totalMinor, rest.currency)}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Bill Checkout Bottom Sheet */}
+      <Modal
+        open={mobileBillOpen}
+        onClose={() => setMobileBillOpen(false)}
+        title={`Current Bill (${cartCount})`}
+        subtitle="Verified GST calculation & sequential invoice"
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-1.5 bg-stone-100 p-1 rounded-xl">
+            <button
+              type="button"
+              onClick={() => setChannel('pos')}
+              className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${channel === 'pos' ? 'bg-white shadow-xs text-stone-900' : 'text-stone-500'}`}
+            >
+              Dine-in / Counter
+            </button>
+            <button
+              type="button"
+              onClick={() => setChannel('takeaway')}
+              className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${channel === 'takeaway' ? 'bg-white shadow-xs text-stone-900' : 'text-stone-500'}`}
+            >
+              Takeaway
+            </button>
+          </div>
+          {channel === 'pos' && (
+            <select
+              value={selectedTableId}
+              onChange={(e) => setSelectedTableId(e.target.value)}
+              className="w-full h-11 px-3 rounded-xl border border-stone-200 text-sm bg-white"
+            >
+              <option value="">Walk-in Counter</option>
+              {tables.map((t) => <option key={t.id} value={t.id}>{t.label} ({t.code})</option>)}
+            </select>
+          )}
+          <div className="divide-y divide-stone-100 max-h-52 overflow-y-auto">
+            {cart.map((c) => (
+              <div key={c.item.id} className="py-2.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-stone-900 truncate">{c.item.name}</div>
+                  <div className="text-xs text-stone-500 tabular-nums">{formatMoney(c.item.priceMinor * c.quantity, rest.currency)}</div>
+                </div>
+                <div className="inline-flex items-center gap-1 border border-stone-200 rounded-xl p-1 shrink-0">
+                  <button type="button" onClick={() => updateQty(c.item.id, -1)} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-stone-100 cursor-pointer"><Minus className="w-3.5 h-3.5" /></button>
+                  <span className="text-xs font-extrabold w-5 text-center tabular-nums">{c.quantity}</span>
+                  <button type="button" onClick={() => updateQty(c.item.id, 1)} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-stone-100 cursor-pointer"><Plus className="w-3.5 h-3.5" /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {(['upi', 'cash', 'card', 'split'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setPaymentMethod(m)}
+                className={`min-h-[42px] rounded-xl border text-xs font-extrabold uppercase cursor-pointer ${
+                  paymentMethod === m ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200'
+                }`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              min="0"
+              value={discountMajor}
+              onChange={(e) => setDiscountMajor(e.target.value)}
+              placeholder={`Discount (${rest.currency})`}
+              className="h-10 px-3 rounded-xl border border-stone-200 text-xs"
+            />
+            <input
+              value={discountReason}
+              onChange={(e) => setDiscountReason(e.target.value)}
+              placeholder="Reason (logged)"
+              className="h-10 px-3 rounded-xl border border-stone-200 text-xs"
+            />
+          </div>
+          <div className="bg-stone-50 rounded-xl p-3 space-y-1 text-xs">
+            <div className="flex justify-between text-stone-600"><span>Subtotal</span><span className="tabular-nums">{formatMoney(subtotalMinor, rest.currency)}</span></div>
+            {discountMinor > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><span className="tabular-nums">-{formatMoney(discountMinor, rest.currency)}</span></div>}
+            <div className="flex justify-between text-stone-600"><span>Tax / GST ({rest.taxRateBps / 100}%)</span><span className="tabular-nums">{formatMoney(taxMinor, rest.currency)}</span></div>
+            <div className="flex justify-between text-base font-black text-stone-950 pt-1.5 border-t border-stone-200">
+              <span>Total</span><span className="tabular-nums">{formatMoney(totalMinor, rest.currency)}</span>
+            </div>
+          </div>
+          {error && <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">{error}</div>}
+          <button
+            type="button"
+            disabled={busy || !cart.length}
+            onClick={handleCheckout}
+            className="tap-scale w-full min-h-[50px] rounded-2xl bg-orange-600 text-white font-extrabold text-sm cursor-pointer disabled:opacity-50"
+          >
+            {busy ? 'Generating Invoice…' : `Collect ${formatMoney(totalMinor, rest.currency)} & Print Bill`}
+          </button>
+        </div>
+      </Modal>
 
       {/* Printable GST Thermal Receipt Modal */}
       <Modal

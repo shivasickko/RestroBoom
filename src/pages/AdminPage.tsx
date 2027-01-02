@@ -149,8 +149,8 @@ export function AdminPage({
                   <p className="text-xs text-stone-500">Change plans, toggle Starter POS + Analytics add-on, pause non-paying accounts, or impersonate for support.</p>
                 </div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="overflow-x-auto no-scrollbar">
+                <table className="w-full min-w-[780px] text-sm">
                   <thead className="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider">
                     <tr>
                       <th className="text-left px-5 py-3">Restaurant</th>

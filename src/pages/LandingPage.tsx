@@ -66,11 +66,11 @@ export function LandingPage({
 
   return (
     <div className="min-h-screen bg-[#fafaf9] text-stone-900">
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-[#fafaf9]/85 backdrop-blur-md border-b border-stone-200/80">
-        <div className="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
-          <button type="button" onClick={() => onNavigate('/')} className="cursor-pointer">
-            <BrandLogo />
+      {/* Header (solid bg for zero-lag mobile scrolling) */}
+      <header className="safe-top sticky top-0 z-30 bg-[#fafaf9] border-b border-stone-200/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <button type="button" onClick={() => onNavigate('/')} className="tap-scale cursor-pointer shrink-0">
+            <BrandLogo size="sm" />
           </button>
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
             <a href="#features" className="hover:text-stone-900 transition">Platform</a>
@@ -83,34 +83,53 @@ export function LandingPage({
               Login
             </button>
           </nav>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {isLoggedIn ? (
               <button
                 type="button"
                 onClick={() => onNavigate(userRole === 'super_admin' ? '/admin' : '/portal')}
-                className="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition cursor-pointer"
+                className="tap-scale px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs sm:text-sm font-bold hover:bg-stone-800 transition cursor-pointer"
               >
-                Open Dashboard
+                Dashboard
               </button>
             ) : (
               <>
                 <button
                   type="button"
                   onClick={() => onNavigate('/login')}
-                  className="px-4 py-2 rounded-xl bg-white border border-stone-300 text-sm font-bold text-stone-900 hover:bg-stone-100 transition cursor-pointer"
+                  className="tap-scale px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm font-bold text-stone-900 hover:bg-stone-100 transition cursor-pointer"
                 >
                   Login
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('/signup')}
-                  className="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 shadow-sm transition cursor-pointer"
+                  className="tap-scale px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 shadow-xs transition cursor-pointer"
                 >
-                  Start Free Trial
+                  Free Trial
                 </button>
               </>
             )}
           </div>
+        </div>
+        {/* Mobile thumb-friendly quick jump strip */}
+        <div className="md:hidden flex gap-2 overflow-x-auto no-scrollbar px-4 pb-2.5">
+          <a href="#demos" className="tap-scale shrink-0 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-bold">
+            ☕ Tayi Cafe Demo
+          </a>
+          <a href="#features" className="tap-scale shrink-0 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-700 text-[11px] font-semibold">
+            Features
+          </a>
+          <a href="#pricing" className="tap-scale shrink-0 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-700 text-[11px] font-semibold">
+            Pricing
+          </a>
+          <button
+            type="button"
+            onClick={() => onNavigate('/brochure')}
+            className="tap-scale shrink-0 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-700 text-[11px] font-semibold cursor-pointer"
+          >
+            Brochure PDF
+          </button>
         </div>
       </header>
 
@@ -130,25 +149,25 @@ export function LandingPage({
               One multi-tenant platform powering branded QR menus, instant table ordering, a built-in
               <strong className="text-stone-900"> Lite Web POS (PWA)</strong>, live Kitchen Display, and real-time analytics — with <strong className="text-stone-900">0% commission</strong> and bank-grade security.
             </p>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('/signup')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-stone-950 text-white font-semibold hover:bg-stone-800 shadow-lg shadow-stone-900/15 transition cursor-pointer"
+                className="tap-scale w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-[50px] rounded-2xl bg-stone-950 text-white font-bold hover:bg-stone-800 shadow-lg shadow-stone-900/15 transition cursor-pointer"
               >
                 Launch Your Restaurant <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/brochure')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white border border-stone-300 text-stone-800 font-semibold hover:bg-stone-50 transition cursor-pointer"
+                className="tap-scale w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-[50px] rounded-2xl bg-white border border-stone-300 text-stone-800 font-bold hover:bg-stone-50 transition cursor-pointer"
               >
                 <FileText className="w-4 h-4 text-orange-600" /> View Sales Brochure
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/login')}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-stone-600 font-semibold hover:text-stone-900 transition cursor-pointer"
+                className="tap-scale inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-stone-600 text-sm font-bold hover:text-stone-900 transition cursor-pointer"
               >
                 Demo Portal / Super-Admin →
               </button>
